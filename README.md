@@ -13,24 +13,13 @@ Project dashboard for exploratory analysis and simple risk prediction of Dengue 
 
 ## Quick Start
 
-1. Create a virtual environment (recommended):
-
-```bash
-python -m venv .venv
-.
-# Windows PowerShell
-.\.venv\Scripts\Activate.ps1
-# or Command Prompt
-.\.venv\Scripts\activate.bat
-```
-
-2. Install dependencies:
+1. Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Run the Streamlit app:
+2. Run the Streamlit app:
 
 ```bash
 streamlit run app.py
