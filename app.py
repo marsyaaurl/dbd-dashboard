@@ -5,19 +5,12 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import joblib
 
-# ===== Konfigurasi halaman =====
-# Kenapa di paling atas: st.set_page_config() WAJIB dipanggil sebelum komponen
-# Streamlit lain, kalau tidak akan error.
 st.set_page_config(
     page_title="Dashboard DBD Jabodetabek",
     page_icon="🦟",
-    layout="wide"   # "wide" supaya chart lebih lega, bukan kepepet di tengah
+    layout="wide"
 )
 
-# ===== Load data (dengan cache) =====
-# Kenapa @st.cache_data: tanpa ini, Streamlit re-load CSV dari disk SETIAP KALI
-# ada interaksi (klik filter, geser slider, dst). Dengan cache, CSV cuma dibaca
-# sekali, lalu disimpan di memori untuk dipakai ulang -> app jadi jauh lebih responsif.
 @st.cache_data
 def load_data():
     df = pd.read_csv("data/Indo_Dataset_DBD_BigData.csv")
@@ -34,8 +27,6 @@ st.title("🦟 Dashboard Analisis DBD Jabodetabek")
 st.markdown("Kelompok 7 — Big Data: Eksplorasi data, cuaca, dan risiko DBD di wilayah Jabodetabek (2015-2020)")
 
 # ===== Sidebar untuk filter =====
-# Kenapa sidebar: filter yang dipakai di banyak chart sebaiknya ditaruh di satu
-# tempat (sidebar), bukan diulang-ulang di tiap bagian halaman.
 st.sidebar.header("Filter")
 
 selected_regions = st.sidebar.multiselect(
@@ -51,7 +42,6 @@ selected_years = st.sidebar.slider(
     value=(int(df['year'].min()), int(df['year'].max()))
 )
 
-# Terapkan filter ke dataframe
 df_filtered = df[
     (df['region'].isin(selected_regions)) &
     (df['year'] >= selected_years[0]) &
@@ -61,8 +51,8 @@ df_filtered = df[
 # ===== Tabs untuk tiap jenis analisis =====
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "📈 Tren Tahunan",
-    "🏙️ Kota vs Kabupaten",
-    "🌧️ Cuaca vs Risiko",
+    "🏙️ Risiko Kota vs Kabupaten",
+    "🌧️ Risiko Cuaca vs Suhu",
     "🗺️ Profil Cluster",
     "🤖 Prediksi Risiko"
 ])
@@ -71,7 +61,7 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
 with tab1:
     st.subheader("Grafik 1 — Tren Tahunan Total Kasus dan Incidence Rate DBD")
 
-    yearly_trend = df_filtered.groupby('year').agg(   # ganti df_filtered -> df_filtered_filtered kalau mau ikut filter sidebar
+    yearly_trend = df_filtered.groupby('year').agg(  
         total_kasus=('penderita_dbd', 'sum'),
         rata_incidence=('incidence_rate_per_100k', 'mean')
     ).reset_index()
@@ -104,7 +94,7 @@ with tab1:
 
     st.pyplot(fig)
 
-# ---------- TAB 2: Kota vs Kabupaten ----------
+# ---------- TAB 2: Risiko Kota vs Kabupaten ----------
 with tab2:
     st.subheader("Grafik 2 — Perbandingan Risiko DBD: Kota vs Kabupaten")
 
